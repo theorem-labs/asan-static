@@ -35,6 +35,10 @@
 # manual runs always build every target.  The `ci` job always runs, reads every
 # job's result and is the one check to require.
 name: CI
+# A dispatch's request_id, which `legion gh` sends and finds this run by after a
+# lost answer (cybermonklabs/legion, docs/deployment.md); a run of any other start
+# keeps GitHub's own title.
+run-name: ${{ inputs.request_id && format('{0} · {1}', github.workflow, inputs.request_id) || '' }}
 on:
   push:
     branches: [main]
@@ -42,6 +46,12 @@ on:
   schedule:
     - cron: "17 5 * * 1"
   workflow_dispatch:
+    inputs:
+      request_id:
+        description: The id `legion gh` gives a dispatch, which this run's title carries; leave it empty
+        type: string
+        required: false
+        default: ""
 permissions:
   contents: read
 # A pull request's newer run replaces its older one.  Every other run has a group of
